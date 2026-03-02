@@ -1,116 +1,79 @@
-분석하신 **WAVE/BADA 교육 프레임워크**의 복잡한 그리드 구조와, 한글(HWP) 환경에서의 레이아웃 안정성을 극대화한 **`python-docx` 최적화 설정**을 통합하여 최종 `README.md`를 작성했습니다.
+# 📑 HWP-Compatible Activity Layout Generator (WAVE/BADA Framework)
 
-Mac 환경에서 Gemini CLI를 통해 프로젝트를 관리하시기에 최적화된 구성입니다.
+이 프로젝트는 Mac 환경에서 **python-docx**를 활용하여 교육용 활동지의 복잡한 레이아웃을 자동 생성합니다. 특히 **한글(HWP) 호환성**과 **시각적 완성도**를 극대화하는 데 초점이 맞춰져 있습니다.
 
----
+## 🎯 Key Achievements
 
-# 📑 HWP-Compatible Activity Layout Generator
+* **Multi-Layout Support**: 
+    * `main1.py`: 이미지 1 기반의 활동지(WAVE) 생성.
+    * `main2.py`: 이미지 2 기반의 프로그램 개요(BADA) 생성.
+* **HTML Prototyping**: 워드 생성 전 브라우저에서 구조와 색상을 즉시 확인하는 워크플로우 도입.
+* **Advanced Grid Control**: 
+    * 4x6 그리드 내 셀 병합(Merge) 및 1x5 복합 행 구조 구현.
+    * Mm(밀리미터) 단위의 정밀한 높이/너비 제어.
+* **Visual Optimization**: 
+    * 파스텔 톤(HEX 코드) 배경색 적용.
+    * 시각적 구분을 위한 진한 검정색(1pt) 테두리 강제 지정.
+    * 레이아웃 확인용 좌표(번호) 기입 시스템.
 
-이 프로젝트는 Mac 환경에서 **python-docx**를 이용해 교육용 활동지(WAVE/BADA 프레임워크)의 복잡한 레이아웃을 자동 생성합니다. 특히 생성된 `.docx` 파일을 **아래아한글(HWP)에서 불러올 때 레이아웃 뒤틀림을 최소화**하도록 설계되었습니다.
+## 🏗 Project Architecture
 
-## 🎯 Project Goals
+### 1. WAVE 활동지 (`main1.py`)
+* **A-Header**: 제목(1x1) 및 학생 정보(1x4)
+* **B-Goals**: 활동 목표 및 의도(2x2)
+* **C-Main**: 4x6 그리드 (상단/하단 라벨 + 3칸 병합 콘텐츠 영역)
+* **D-Footer**: 성장 기록 바(1x4)
 
-* **Complex Grid Logic**: 이미지 분석 기반의 2x2 및 4단 그리드 시스템 구현.
-* **HWP Optimization**: 한글 프로그램의 용지 규격과 표 속성을 고려한 코드 강제 지정.
-* **Hybrid Workflow**: Mac에서 구조 설계(Python) → Windows 한글에서 세부 편집(HWP).
+### 2. BADA 프로그램 개요 (`main2.py`)
+* **A-Intro**: 연구 개요(1x1, 1x2)
+* **B-Series**: 인성역량/덕목/과제/내용/과정(1x5 시리즈 5개 행)
+* **C-Summary**: 연구 결론 및 철자 매핑(1x1, 1x2 x 4행)
 
-## 🏗 Layout Architecture (Analysis-Based)
-
-분석된 이미지의 시각적 위계를 반영한 설계 원칙입니다.
-
-1. **Section 1 (Header)**: '나를 알아봐요' 등 활동 주제를 담은 상단 타이틀 영역.
-2. **Section 2 (Main Grid)**: 2x2 또는 4열 구조의 표를 사용하여 활동 영역 분할.
-3. **Section 3 (Reflection)**: 하단 '학생/교사 성찰 기록'을 위한 별도 하단 표 구성.
-
-## 🛠️ Installation
+## 🛠️ Development Setup (Mac)
 
 ```bash
-pip install python-docx
+# 가상 환경 구축
+python3 -m venv .venv
+source .venv/bin/activate
 
+# 라이브러리 설치
+pip install python-docx
 ```
 
-## 💻 Core Logic: `main.py`
+## 💻 Core Features Implementation
 
-한글 호환성을 위해 **Mm(밀리미터)** 단위로 여백과 표 크기를 정밀 제어합니다.
+### 🎨 Color & Border Control
+XML 조작(OxmlElement)을 통해 워드 기본 기능을 넘어서는 세밀한 스타일링을 구현합니다.
 
 ```python
-from docx import Document
-from docx.shared import Mm, Pt
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+# 배경색 지정 (HEX 코드 사용)
+def set_cell_background_color(cell, fill):
+    tcPr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement('w:shd')
+    shd.set(qn('w:fill'), fill)
+    tcPr.append(shd)
 
-def create_hwp_layout():
-    doc = Document()
-
-    # 1. 한글 호환 용지 설정 (A4 기준, 좁은 여백 15mm)
-    section = doc.sections[0]
-    section.page_height, section.page_width = Mm(297), Mm(210)
-    section.left_margin = section.right_margin = Mm(15)
-    section.top_margin = section.bottom_margin = Mm(15)
-
-    # 2. 메인 타이틀 (Heading)
-    title = doc.add_heading('배움과 실천의 물결(WAVE) 활동지', 0)
-    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-
-    # 3. 메인 그리드 (2x2 구성)
-    table = doc.add_table(rows=2, cols=2)
-    table.style = 'Table Grid'
-    table.autofit = False # 한글에서 표가 튀어나가는 현상 방지
-
-    labels = [["B. 나는 어떤 사람일까?", "A. 나를 살펴봐요"], 
-              ["D. 나를 표현해요", "A. 나를 바로잡아요"]]
-
-    for r in range(2):
-        row = table.rows[r]
-        row.height = Mm(100) # 셀 높이 강제 확보
-        for c in range(2):
-            cell = row.cells[c]
-            cell.text = labels[r][c] + "\n\n(여기에 그림이나 내용을 입력하세요)"
-
-    # 4. 하단 성찰 기록란 (1x2 구성)
-    doc.add_paragraph("\n")
-    footer = doc.add_table(rows=1, cols=2)
-    footer.style = 'Table Grid'
-    footer.cell(0, 0).text = "학생 성찰 기록"
-    footer.cell(0, 1).text = "교사 성찰 기록"
-
-    doc.save('wave_layout_v1.docx')
-    print("✅ 한글 호환용 워드 파일 생성 완료.")
-
-if __name__ == "__main__":
-    create_hwp_layout()
-
+# 검정색 테두리 강제 지정
+def set_table_border(table):
+    tbl = table._tbl
+    # ... w:tblBorders 및 w:color('000000') 설정 로직
 ```
 
-## 📖 How to Use with Gemini CLI
+## 📖 How to Use
 
-1. **코드 생성 및 분석**:
-```bash
-gemini "현재 표 레이아웃에 '인성 역량' 구역을 4칸 추가하고 연한 노란색 배경을 넣어줘"
+1. **레이아웃 설계 (HTML)**: `image1_wave_layout.html` 또는 `image2_custom_layout.html`을 브라우저에서 열어 구조 확인.
+2. **워드 파일 생성**:
+   ```bash
+   python3 main1.py  # image1_wave_layout.docx 생성
+   python3 main2.py  # image2_custom_layout.docx 생성
+   ```
+3. **한글(HWP) 작업**: 워드에서 저장된 파일을 한글에서 '불러오기' 하여 최종 편집.
 
-```
+## 🔄 Finalization Tips (HWP)
 
-
-2. **파일 실행**:
-```bash
-python3 main.py
-
-```
-
-
-3. **GitHub 업데이트**:
-```bash
-git add . && git commit -m "Update: HWP compatible grid layout" && git push origin main
-
-```
-
-
-
-## 🔄 Finalization (한글 작업 가이드)
-
-1. **불러오기**: 한글에서 **[파일] > [불러오기]** 클릭 후 파일 형식을 **'워드 문서(*.docx)'**로 선택.
-2. **정렬**: 표가 작게 보일 경우, 표 선택 후 **`P`** 키 -> **'너비를 종이에 맞춤'** 설정.
-3. **저장**: 작업 완료 후 **`.hwp`** 또는 **`.hwpx`**로 저장하여 최종 배포.
+1. **불러오기**: 한글에서 파일 형식 '워드 문서(*.docx)' 선택 필수.
+2. **테두리**: 표 선택 후 `L` 키를 눌러 선 굵기 및 종류를 최종 확인.
+3. **용지**: 한글의 '쪽 설정(F7)'에서 여백이 워드 설정(15mm)과 일치하는지 확인.
 
 ---
-
-**이 내용을 기반으로 프로젝트 폴더에 `README.md`를 생성해 드릴까요? 아니면 이미지 분석 내용 중 '인성 역량' 컬러 바(Bar)를 구현하는 코드를 추가해 드릴까요?**
+**Project Managed by Gemini CLI**
