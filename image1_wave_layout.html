@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>이미지 1 (WAVE) 최종 템플릿</title>
+    <style>
+        body {
+            background-color: #525659;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            font-family: 'Malgun Gothic', sans-serif;
+        }
+        .a4-page {
+            width: 210mm;
+            height: 297mm;
+            background-color: white;
+            padding: 15mm;
+            box-sizing: border-box;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin-bottom: 8px;
+        }
+        td {
+            border: 1.2px solid #555;
+            text-align: center;
+            vertical-align: middle;
+            padding: 5px;
+            word-break: keep-all;
+        }
+        
+        /* 확정된 파스텔 톤 색상 */
+        .color-a1 { background-color: #E3F2FD; } /* 연하늘 */
+        .color-a2 { background-color: #FCE4EC; } /* 연분홍 */
+        .color-b-red { background-color: #FFEBEE; } /* 연붉은색 */
+        .color-c-label { background-color: #FFFDE7; } /* 연노랑 */
+        .color-d { background-color: #F3E5F5; }  /* 연보라 */
+        
+        .h-small { height: 10mm; }
+        .h-large { height: 75mm; }
+    </style>
+</head>
+<body>
+
+<div class="a4-page">
+    <!-- Section A -->
+    <table>
+        <tr><td class="color-a1 h-small"></td></tr>
+    </table>
+    <table>
+        <tr>
+            <td class="color-a2 h-small"></td>
+            <td class="color-a2 h-small"></td>
+            <td class="color-a2 h-small"></td>
+            <td class="color-a2 h-small"></td>
+        </tr>
+    </table>
+
+    <!-- Section B -->
+    <table>
+        <tr>
+            <td class="color-b-red h-small" style="width: 25%;"></td>
+            <td class="h-small"></td>
+        </tr>
+        <tr>
+            <td class="color-b-red h-small" style="width: 25%;"></td>
+            <td class="h-small"></td>
+        </tr>
+    </table>
+
+    <!-- Section C -->
+    <table>
+        <tr class="color-c-label h-small">
+            <td style="width: 8%;"></td>
+            <td></td>
+            <td style="width: 15%;"></td>
+            <td style="width: 8%;"></td>
+            <td></td>
+            <td style="width: 15%;"></td>
+        </tr>
+        <tr class="h-large">
+            <td colspan="3"></td>
+            <td colspan="3"></td>
+        </tr>
+        <tr class="color-c-label h-small">
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr class="h-large">
+            <td colspan="3"></td>
+            <td colspan="3"></td>
+        </tr>
+    </table>
+
+    <!-- Section D -->
+    <table style="margin-top: auto; margin-bottom: 0;">
+        <tr class="color-d h-small">
+            <td style="width: 20%;"></td>
+            <td style="width: 30%;"></td>
+            <td style="width: 20%;"></td>
+            <td style="width: 30%;"></td>
+        </tr>
+    </table>
+</div>
+
+</body>
+</html>
